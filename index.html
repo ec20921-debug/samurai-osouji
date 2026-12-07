@@ -10,7 +10,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
 <link rel="manifest" href="manifest.json">
-<style>html,body{margin:0;padding:0}body{min-height:100vh;padding-top:env(safe-area-inset-top)}#demo{display:none}[hidden]{display:none!important}.pair .slot:first-child{order:2;opacity:.8}</style>
+<style>html,body{margin:0;padding:0}body{min-height:100vh;padding-top:env(safe-area-inset-top)}#demo{display:none}[hidden]{display:none!important}.embed .lang{display:none}.pair .slot:first-child{order:2;opacity:.8}</style>
 </head><body>
 
 
@@ -170,6 +170,12 @@ html[lang="km"] .slot .cap small,html[lang="km"] .fixrow small{font-family:var(-
 .fixrow[aria-pressed="true"]{border-color:var(--fix);background:color-mix(in srgb,var(--fix) 12%,transparent)}
 .fixrow .ico{font-size:22px}
 .fixrow b{display:block;font-size:14px}.fixrow small{font-size:11px;color:var(--sub)}
+.fixbox{display:grid;grid-template-columns:104px 1fr;gap:10px;align-items:start}
+.fixbox .shot{font-size:12px}
+.fixbox .fcol{display:flex;flex-direction:column;gap:8px;min-width:0}
+.fixbox textarea{font:inherit;color:inherit;background:var(--panel);border:2px solid var(--line);border-radius:10px;padding:8px;width:100%;box-sizing:border-box;resize:vertical;min-height:72px}
+.fsend{background:var(--fix);color:#fff;border:0;border-radius:12px;padding:11px;font-size:14px;font-weight:900}
+.fsend.sent{background:var(--todo);color:var(--todo-ink)}
 .okbtn{background:var(--done);color:var(--done-ink);border:0;border-radius:12px;padding:13px;font-size:16px;font-weight:900}
 .confirm{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px;border:2px solid var(--fix);border-radius:10px;padding:8px 10px}
 .confirm button{border:2px solid var(--line);background:transparent;border-radius:8px;padding:6px 12px;font-weight:700}
@@ -248,6 +254,10 @@ html[lang="km"] .slot .cap small,html[lang="km"] .fixrow small{font-family:var(-
         <button class="shot" id="shot-a" type="button"></button><button class="redo" id="redo-a" type="button" data-t="redo" hidden></button></div>
     </div>
     <button class="fixrow" id="fix" type="button" aria-pressed="false"><span class="ico">🔧</span><span><b data-t="fix_title"></b><small data-t="fix_sub"></small></span></button>
+    <div class="fixbox" id="fixbox" hidden>
+      <div class="slot"><button class="shot" id="shot-f" type="button"></button><button class="redo" id="redo-f" type="button" data-t="redo" hidden></button></div>
+      <div class="fcol"><textarea id="fix-note" maxlength="500" rows="3"></textarea><button class="fsend" id="fix-send" type="button"></button></div>
+    </div>
     <button class="okbtn" id="sh-ok" type="button"></button>
   </div>
 </div>
@@ -277,11 +287,16 @@ html[lang="km"] .slot .cap small,html[lang="km"] .fixrow small{font-family:var(-
     {k:"study",ico:"📱",when:"20:00"},
     {k:"sleep",ico:"🌙",when:"22:00"}];
   // 画面の文言（ja＝日本語・km＝クメール語。クメール語は Panha の校閲を通した文。文言を直すときは Day1 の JSON を直して apply_i18n_live.py を回す）
-  var T=/*I18N*/{"ja":{"title":"朝のおそうじ","msg_all":"ぜんぶ できた！ +50","msg_start":"5階から はじめよう","msg_left":"あと {n} か所","demo_tag":"見本","lb_shutter":"シャッター","lb_clean":"そうじ","lb_meal":"朝ごはん","lb_open":"オープン","lb_close":"しめ","lb_wash":"せんたく","lb_dinner":"夜ごはん","lb_study":"べんきょう","lb_sleep":"ねる","until":"{t} まで","t_start":"はじめた","t_end":"おわった","t_dur":"かかった","min":"分","cleaning":"そうじ中","bld_title":"5階 → 1階 へ はく","s_todo":"まだ","s_half":"前だけ","s_done":"できた","floor":"{f}階","note_how":"「そうじ」を おして スタート → そうじ → 部屋を おして 後をとる（前の写真は なくてもOK）。部屋の名前（1-A など）は仮です。","week_title":"7日のきろく","week_from":"きろくは今日から","week_demo":"前の日は見本の数字","week_note":"棒＝できた所の数。下の数字＝はじめた時刻・かかった分。","today":"今日","demo_on":"見本を入れて見る","demo_off":"見本を消す","reset":"今日をやり直す","confirm":"今日の写真とチェックを消します。","yes":"消す","no":"やめる","about":"写真は、とったら会社の Telegram グループに届きます。このスマホには今日の分だけを残し、日がかわると写真は消えます（数のきろくだけ残ります）。","room_title":"{f}階の部屋","room_sub":"名前は仮","close":"とじる","step1":"前の写真は なくてもOK","step2":"① そうじ","step3":"② 後をとる","redo":"とり直す","fix_title":"気になる所がある","fix_sub":"こわれている・よごれが取れない など。あとでロンさんに見せる印","done10":"できた！ +10","shot_lock":"先に 前をとる","shot_b":"前をとる（なくてもOK）","shot_a":"そうじの 後をとる","toast_done":"{id} できた！","toast_save":"このスマホに保存できませんでした。画面をとじると消えます","toast_photo":"写真を読めませんでした。もう一度とってください","toast_reset":"今日の分を消しました","wd":"日,月,火,水,木,金,土","aria_checks":"今日のチェック","msg_press":"「そうじ」を おして スタート","clean_start":"おして スタート","toast_start":"そうじ スタート！","out":"外","veranda":"ベランダ","veranda_sub":"外のそうじ","lap":"（{n}分）"},"km":{"title":"ការសម្អាតពេលព្រឹក","msg_all":"រួចរាល់ទាំងអស់! +50","msg_start":"យើងចាប់ផ្ដើមពីជាន់ទី5!","msg_left":"នៅសល់ {n} កន្លែង","demo_tag":"គំរូ","lb_shutter":"បើកទ្វារដែក","lb_clean":"សម្អាត","lb_meal":"បាយព្រឹក","lb_open":"បើកហាង","lb_close":"បិទហាង","lb_wash":"បោកខោអាវ","lb_dinner":"បាយល្ងាច","lb_study":"រៀនជប៉ុន","lb_sleep":"ចូលគេង","until":"ត្រឹមម៉ោង {t}","t_start":"ចាប់ផ្ដើម","t_end":"បញ្ចប់","t_dur":"ចំណាយពេល","min":"នាទី","cleaning":"កំពុងសម្អាត","bld_title":"យើងបោសពីជាន់ទី5 ចុះដល់ជាន់ទី1","s_todo":"មិនទាន់ធ្វើ","s_half":"មានតែរូបមុន","s_done":"រួចរាល់","floor":"ជាន់ទី{f}","note_how":"ចុច «សម្អាត» ដើម្បីចាប់ផ្ដើម → សម្អាត → ចុចលើបន្ទប់ រួចថតក្រោយសម្អាត (រូបមុន មិនថតក៏បាន)។ ឈ្មោះបន្ទប់ (ដូចជា 1-A) ជាឈ្មោះបណ្ដោះអាសន្ន។","week_title":"កំណត់ត្រា 7 ថ្ងៃ","week_from":"កំណត់ត្រាចាប់ផ្ដើមពីថ្ងៃនេះ","week_demo":"លេខនៃថ្ងៃមុនៗគឺជាលេខគំរូ","week_note":"របារ = ចំនួនកន្លែងដែលសម្អាតរួច។ លេខខាងក្រោម = ម៉ោងចាប់ផ្ដើម និងចំនួននាទីដែលចំណាយ។","today":"ថ្ងៃនេះ","demo_on":"មើលគំរូ","demo_off":"លុបគំរូ","reset":"ចាប់ផ្ដើមថ្ងៃនេះឡើងវិញ","confirm":"រូបថត និងសញ្ញាធីកនៃថ្ងៃនេះ នឹងត្រូវលុប។","yes":"លុប","no":"មិនលុប","about":"ពេលថតរួច រូបថតនឹងទៅដល់ក្រុម Telegram របស់ក្រុមហ៊ុន។ ក្នុងទូរស័ព្ទនេះ កម្មវិធីរក្សាទុកតែរូបថតថ្ងៃនេះប៉ុណ្ណោះ ហើយពេលដល់ថ្ងៃថ្មី រូបថតនឹងត្រូវលុប (នៅសល់តែកំណត់ត្រាជាលេខ)។","room_title":"បន្ទប់ជាន់ទី{f}","room_sub":"ឈ្មោះបណ្ដោះអាសន្ន","close":"បិទ","step1":"រូបមុន មិនថតក៏បាន","step2":"① សម្អាត","step3":"② ថតក្រោយសម្អាត","redo":"ថតម្ដងទៀត","fix_title":"មានកន្លែងមានបញ្ហា","fix_sub":"ខូច ឬប្រឡាក់ជូតមិនចេញ ជាដើម។ ជាសញ្ញាទុកបង្ហាញ បង Ron ពេលក្រោយ។","done10":"រួចរាល់! +10","shot_lock":"ថតមុនសម្អាតសិន","shot_b":"ថតរូបមុនពេលសម្អាត (មិនថតក៏បាន)","shot_a":"ថតរូបក្រោយពេលសម្អាត","toast_done":"{id} រួចរាល់!","toast_save":"រក្សាទុកក្នុងទូរស័ព្ទនេះមិនបានទេ។ បើបិទកម្មវិធីនេះ ទិន្នន័យនឹងបាត់។","toast_photo":"អានរូបថតមិនបានទេ។ សូមថតម្ដងទៀត។","toast_reset":"បានលុបទិន្នន័យថ្ងៃនេះហើយ","wd":"អាទិត្យ,ចន្ទ,អង្គារ,ពុធ,ព្រហស្បតិ៍,សុក្រ,សៅរ៍","aria_checks":"សញ្ញាធីកនៃថ្ងៃនេះ","msg_press":"ចុច «សម្អាត» ដើម្បីចាប់ផ្ដើម","clean_start":"ចុច ចាប់ផ្ដើម","toast_start":"ចាប់ផ្ដើមសម្អាតហើយ!","out":"ក្រៅ","veranda":"បាល់កុង","veranda_sub":"ការសម្អាតខាងក្រៅ","lap":" ({n} នាទី)"}}/*END*/;
+  var T=/*I18N*/{"ja":{"title":"朝のおそうじ","msg_all":"ぜんぶ できた！ +50","msg_start":"5階から はじめよう","msg_left":"あと {n} か所","demo_tag":"見本","lb_shutter":"シャッター","lb_clean":"そうじ","lb_meal":"朝ごはん","lb_open":"オープン","lb_close":"しめ","lb_wash":"せんたく","lb_dinner":"夜ごはん","lb_study":"べんきょう","lb_sleep":"ねる","until":"{t} まで","t_start":"はじめた","t_end":"おわった","t_dur":"かかった","min":"分","cleaning":"そうじ中","bld_title":"5階 → 1階 へ はく","s_todo":"まだ","s_half":"前だけ","s_done":"できた","floor":"{f}階","note_how":"「そうじ」を おして スタート → そうじ → 部屋を おして 後をとる（前の写真は なくてもOK）。部屋の名前（1-A など）は仮です。","week_title":"7日のきろく","week_from":"きろくは今日から","week_demo":"前の日は見本の数字","week_note":"棒＝できた所の数。下の数字＝はじめた時刻・かかった分。","today":"今日","demo_on":"見本を入れて見る","demo_off":"見本を消す","reset":"今日をやり直す","confirm":"今日の写真とチェックを消します。","yes":"消す","no":"やめる","about":"これは試作です。写真はこのスマホの中だけに残り、どこにも送られません。今日の分だけを残し、日がかわると写真は消えます（数のきろくだけ残ります）。","room_title":"{f}階の部屋","room_sub":"名前は仮","close":"とじる","step1":"前の写真は なくてもOK","step2":"① そうじ","step3":"② 後をとる","redo":"とり直す","fix_title":"気になる所がある","fix_sub":"こわれている・よごれが取れない など。写真とコメントを会社のグループに送れます","done10":"できた！ +10","shot_lock":"先に 前をとる","shot_b":"前をとる（なくてもOK）","shot_a":"そうじの 後をとる","toast_done":"{id} できた！","toast_save":"このスマホに保存できませんでした。画面をとじると消えます","toast_photo":"写真を読めませんでした。もう一度とってください","toast_reset":"今日の分を消しました","wd":"日,月,火,水,木,金,土","aria_checks":"今日のチェック","msg_press":"「そうじ」を おして スタート","clean_start":"おして スタート","toast_start":"そうじ スタート！","out":"外","veranda":"ベランダ","veranda_sub":"外のそうじ","lap":"（{n}分）","fix_shot":"気になる所をとる","fix_note":"何が気になるか 書く（書かなくてもOK）","fix_send":"会社のグループに送る","fix_sent":"送りました","fix_need":"先に 写真をとってください"},"km":{"title":"ការសម្អាតពេលព្រឹក","msg_all":"រួចរាល់ទាំងអស់! +50","msg_start":"យើងចាប់ផ្ដើមពីជាន់ទី5!","msg_left":"នៅសល់ {n} កន្លែង","demo_tag":"គំរូ","lb_shutter":"បើកទ្វារដែក","lb_clean":"សម្អាត","lb_meal":"បាយព្រឹក","lb_open":"បើកហាង","lb_close":"បិទហាង","lb_wash":"បោកខោអាវ","lb_dinner":"បាយល្ងាច","lb_study":"រៀនជប៉ុន","lb_sleep":"ចូលគេង","until":"ត្រឹមម៉ោង {t}","t_start":"ចាប់ផ្ដើម","t_end":"បញ្ចប់","t_dur":"ចំណាយពេល","min":"នាទី","cleaning":"កំពុងសម្អាត","bld_title":"យើងបោសពីជាន់ទី5 ចុះដល់ជាន់ទី1","s_todo":"មិនទាន់ធ្វើ","s_half":"មានតែរូបមុន","s_done":"រួចរាល់","floor":"ជាន់ទី{f}","note_how":"ចុច «សម្អាត» ដើម្បីចាប់ផ្ដើម → សម្អាត → ចុចលើបន្ទប់ រួចថតក្រោយសម្អាត (រូបមុន មិនថតក៏បាន)។ ឈ្មោះបន្ទប់ (ដូចជា 1-A) ជាឈ្មោះបណ្ដោះអាសន្ន។","week_title":"កំណត់ត្រា 7 ថ្ងៃ","week_from":"កំណត់ត្រាចាប់ផ្ដើមពីថ្ងៃនេះ","week_demo":"លេខនៃថ្ងៃមុនៗគឺជាលេខគំរូ","week_note":"របារ = ចំនួនកន្លែងដែលសម្អាតរួច។ លេខខាងក្រោម = ម៉ោងចាប់ផ្ដើម និងចំនួននាទីដែលចំណាយ។","today":"ថ្ងៃនេះ","demo_on":"មើលគំរូ","demo_off":"លុបគំរូ","reset":"ចាប់ផ្ដើមថ្ងៃនេះឡើងវិញ","confirm":"រូបថត និងសញ្ញាធីកនៃថ្ងៃនេះ នឹងត្រូវលុប។","yes":"លុប","no":"មិនលុប","about":"នេះជាកម្មវិធីសាកល្បង។ រូបថតនៅតែក្នុងទូរស័ព្ទនេះប៉ុណ្ណោះ ហើយមិនផ្ញើទៅណាទេ។ កម្មវិធីរក្សាទុកតែរូបថតថ្ងៃនេះ ហើយពេលដល់ថ្ងៃថ្មី រូបថតនឹងត្រូវលុប (នៅសល់តែកំណត់ត្រាជាលេខ)។","room_title":"បន្ទប់ជាន់ទី{f}","room_sub":"ឈ្មោះបណ្ដោះអាសន្ន","close":"បិទ","step1":"រូបមុន មិនថតក៏បាន","step2":"① សម្អាត","step3":"② ថតក្រោយសម្អាត","redo":"ថតម្ដងទៀត","fix_title":"មានកន្លែងមានបញ្ហា","fix_sub":"ខូច ឬប្រឡាក់ជូតមិនចេញ ជាដើម។ អាចផ្ញើរូបថត និងមតិយោបល់ទៅក្រុម Telegram របស់ក្រុមហ៊ុនបាន។","done10":"រួចរាល់! +10","shot_lock":"ថតមុនសម្អាតសិន","shot_b":"ថតរូបមុនពេលសម្អាត (មិនថតក៏បាន)","shot_a":"ថតរូបក្រោយពេលសម្អាត","toast_done":"{id} រួចរាល់!","toast_save":"រក្សាទុកក្នុងទូរស័ព្ទនេះមិនបានទេ។ បើបិទកម្មវិធីនេះ ទិន្នន័យនឹងបាត់។","toast_photo":"អានរូបថតមិនបានទេ។ សូមថតម្ដងទៀត។","toast_reset":"បានលុបទិន្នន័យថ្ងៃនេះហើយ","wd":"អាទិត្យ,ចន្ទ,អង្គារ,ពុធ,ព្រហស្បតិ៍,សុក្រ,សៅរ៍","aria_checks":"សញ្ញាធីកនៃថ្ងៃនេះ","msg_press":"ចុច «សម្អាត» ដើម្បីចាប់ផ្ដើម","clean_start":"ចុច ចាប់ផ្ដើម","toast_start":"ចាប់ផ្ដើមសម្អាតហើយ!","out":"ក្រៅ","veranda":"បាល់កុង","veranda_sub":"ការសម្អាតខាងក្រៅ","lap":" ({n} នាទី)","fix_shot":"ថតកន្លែងមានបញ្ហា","fix_note":"មានបញ្ហាអ្វី? សរសេរទីនេះ (មិនសរសេរក៏បាន)","fix_send":"ផ្ញើទៅក្រុម Telegram","fix_sent":"បានផ្ញើហើយ","fix_need":"សូមថតរូបសិន"}}/*END*/;
   var $=function(id){return document.getElementById(id)};
   // ことば：前に選んだもの → 無ければ端末が日本語なら日本語、ほかはクメール語
   var KL="sm-clean-lang",LANG="km";
   try{var lv=localStorage.getItem(KL);LANG=(lv==="ja"||lv==="km")?lv:(/^ja/i.test(navigator.language||"")?"ja":"km")}catch(e){LANG=/^ja/i.test(navigator.language||"")?"ja":"km"}
+  // FIELD（現場アプリ）の出退勤タブの中で開いたとき（?embed=1・2026-12-07）：ことばは FIELD に合わせる・切り替えは出さない
+  //   本人は FIELD の専用リンク（端末に残っている sm_field_me）で確かめてもらう＝スマホごとの確認コードが要らない
+  var QS=new URLSearchParams(location.search),EMBED=QS.get("embed")==="1",WHO=null;
+  if(EMBED){document.documentElement.className+=" embed";var ql=QS.get("lang");if(ql==="ja"||ql==="km")LANG=ql;
+    try{var fm=JSON.parse(localStorage.getItem("sm_field_me")||"null");if(fm&&fm.u&&fm.k)WHO={u:String(fm.u),k:String(fm.k)}}catch(e){}}
   function t(k,v){var s=(T[LANG]&&T[LANG][k])||(T.ja&&T.ja[k])||k;if(v)for(var x in v)s=s.split("{"+x+"}").join(v[x]);return s}
   function nm(r){return r.f?r.id:t("veranda")} // 画面に出す名前（保存の名前 r.id は変えない）
   function setLang(l){LANG=l;try{localStorage.setItem(KL,l)}catch(e){}applyLang();render();if(cur)sheet()}
@@ -313,8 +328,11 @@ html[lang="km"] .slot .cap small,html[lang="km"] .fixrow small{font-family:var(-
   function persist(){
     var n=doneCount(),last=0;ROOMS.forEach(function(r){var x=S.rooms[r.id];if(x&&x.at&&x.at>last)last=x.at});
     var sp=span();if(!S.demo){H[TODAY]={n:n,t:n===TOTAL?hm(last):"",s:sp.s?hm(sp.s):"",d:n===TOTAL?sp.d:0,r:laps()};save(KH,H)}
-    if(!save(K,S))toast(t("toast_save"))
+    if(!save(K,S))toast(t("toast_save"));
+    nowMark()
   }
+  // FIELD の出退勤タブのカードが読む「今日の できた数」
+  function nowMark(){if(!S.demo)save("sm-clean-now",{d:TODAY,n:doneCount(),total:TOTAL})}
   function toast(s){var t=$("toast");t.textContent=s;t.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(function(){t.hidden=true},2600)}
 
   function render(){
@@ -371,6 +389,13 @@ html[lang="km"] .slot .cap small,html[lang="km"] .fixrow small{font-family:var(-
     setShot("b",x.b,x.bt,false);setShot("a",x.a,x.at,false);
     $("s1").className=x.b?"ok":"";$("s2").className=x.a?"ok":"on";$("s3").className=x.a?"ok":"on";
     $("fix").setAttribute("aria-pressed",x.fix?"true":"false");
+    // 気になる所（2026-12-07）：写真とコメントを会社のグループへ。「送る」を押した時だけ送る
+    $("fixbox").hidden=!x.fix;
+    var fb=$("shot-f");fb.classList.toggle("has",!!x.f);fb.style.backgroundImage=x.f?"url("+x.f+")":"";
+    fb.innerHTML=x.f?"":'<span><span class="cam">📷</span>'+t("fix_shot")+"</span>";fb.setAttribute("aria-label",t("fix_shot")+(x.f?" ✔":""));
+    $("redo-f").hidden=!x.f;
+    var fn=$("fix-note");if(fn.value!==(x.fn||""))fn.value=x.fn||"";fn.placeholder=t("fix_note");
+    fixBtn(x);
     var lp=laps()[cur.id];$("sh-ok").textContent=x.a?t("done10")+(lp?t("lap",{n:lp}):""):t("close");
   }
   function setShot(w,img,tm,lock){
@@ -379,10 +404,16 @@ html[lang="km"] .slot .cap small,html[lang="km"] .fixrow small{font-family:var(-
     b.setAttribute("aria-label",(w==="b"?"BEFORE ":"AFTER ")+t(w==="b"?"shot_b":"shot_a")+(img?" ✔":""));
     $(w+"t").textContent=tm?hm(tm):"";$("redo-"+w).hidden=!img;
   }
+  function fixBtn(x){var b=$("fix-send"),sent=!!(x.fq&&x.fs===1);b.textContent=sent?"✔ "+t("fix_sent"):(x.fq&&!x.fs?"📤 … ":"")+t("fix_send");b.className="fsend"+(sent?" sent":"")}
   function pick(w){slot=w;var f=$("file");f.value="";f.click()}
   $("shot-b").onclick=function(){if(!(S.rooms[cur.id]||{}).b)pick("b")};
   $("shot-a").onclick=function(){if(!(S.rooms[cur.id]||{}).a)pick("a")};
   $("redo-b").onclick=function(){pick("b")};$("redo-a").onclick=function(){pick("a")};
+  $("shot-f").onclick=function(){if(!(S.rooms[cur.id]||{}).f)pick("f")};$("redo-f").onclick=function(){pick("f")};
+  $("fix-note").oninput=function(){if(!cur)return;var x=S.rooms[cur.id]||(S.rooms[cur.id]={});x.fn=this.value.slice(0,500);x.fq=0;save(K,S);fixBtn(x);syncBadge()};
+  $("fix-send").onclick=function(){if(!cur)return;var x=S.rooms[cur.id]||(S.rooms[cur.id]={});
+    if(x.fq&&x.fs===1)return;if(!x.f){toast(t("fix_need"));return}
+    x.fn=$("fix-note").value.slice(0,500);x.ft=Date.now();x.fq=1;x.fs=0;persist();sheet();flush()};
   $("file").onchange=function(e){
     var f=e.target.files&&e.target.files[0];if(!f||!cur)return;
     var u=URL.createObjectURL(f),im=new Image();
@@ -393,6 +424,7 @@ html[lang="km"] .slot .cap small,html[lang="km"] .fixrow small{font-family:var(-
     im.onerror=function(){URL.revokeObjectURL(u);toast(t("toast_photo"))};im.src=u};
   function put(w,data){
     if(S.demo){S={rooms:{},checks:{},demo:false}}
+    if(w==="f"){var y=S.rooms[cur.id]||(S.rooms[cur.id]={});y.f=data;y.fq=0;y.fs=0;y.fix=true;persist();sheet();return} // 気になる所の写真は「送る」を押すまで送らない
     var x=S.rooms[cur.id]||(S.rooms[cur.id]={});x[w]=data;x[w+"t"]=Date.now();x[w+"s"]=0;if(!S.cs)S.cs=x[w+"t"];persist();sheet();flush();
     if(w==="a"){var lp=laps()[cur.id];toast(t("toast_done",{id:nm(cur)})+(lp?t("lap",{n:lp}):""))}}
   // ── 写真を管理グループへ送る（2026-11-21）。撮ったら送る・だめなら端末に残しておいて後で送り直す ──
@@ -408,8 +440,8 @@ html[lang="km"] .slot .cap small,html[lang="km"] .fixrow small{font-family:var(-
   function payloadOf(st,date,r,w){return withS(st,function(){
     var x=S.rooms[r.id],tt=x[w+"t"],sp=span(),isA=w==="a";
     var done=isA?ROOMS.filter(function(q){var y=S.rooms[q.id];return y&&y.at&&y.at<=tt}).length:doneCount();
-    return {date:date,room:r.id,w:w,t:tt,total:TOTAL,done:done,lap:isA?(laps()[r.id]||0):0,span:isA&&sp.s&&tt>sp.s?Math.round((tt-sp.s)/6e4):0,img:x[w]}})}
-  function pending(st){var a=[];if(!st||st.demo||!st.rooms)return a;ROOMS.forEach(function(r){var x=st.rooms[r.id];if(!x)return;["b","a"].forEach(function(w){if(x[w]&&x[w+"t"]&&!x[w+"s"])a.push({r:r,w:w,t:x[w+"t"]})})});return a}
+    return {date:date,room:r.id,w:w,t:tt,total:TOTAL,done:done,lap:isA?(laps()[r.id]||0):0,span:isA&&sp.s&&tt>sp.s?Math.round((tt-sp.s)/6e4):0,img:x[w],note:w==="f"?(x.fn||""):""}})}
+  function pending(st){var a=[];if(!st||st.demo||!st.rooms)return a;ROOMS.forEach(function(r){var x=st.rooms[r.id];if(!x)return;["b","a","f"].forEach(function(w){if(x[w]&&x[w+"t"]&&!x[w+"s"]&&(w!=="f"||x.fq))a.push({r:r,w:w,t:x[w+"t"]})})});return a}
   // st の中の、まだ送っていない写真を HOLD へ移す（日がかわった時・やり直す時に、消える前に呼ぶ）
   function stash(st,date){
     var a=pending(st);if(!a.length)return;
@@ -429,11 +461,12 @@ html[lang="km"] .slot .cap small,html[lang="km"] .fixrow small{font-family:var(-
   function syncBadge(){var n=queue().length,el=$("sync");el.hidden=!n;el.textContent=(hold==="DEVICE_PENDING"?"⏳ "+code+" · ":"📤 ")+n}
   function mark(it,v){
     if(it.h){var i=HOLD.indexOf(it.h);if(i>=0)HOLD.splice(i,1);save(KQ,HOLD)}
-    else{var y=S.rooms[it.r.id];if(y&&y[it.w+"t"]===it.t){y[it.w+"s"]=v;save(K,S)}}}
+    else{var y=S.rooms[it.r.id];if(y&&y[it.w+"t"]===it.t){y[it.w+"s"]=v;save(K,S);if(it.w==="f"&&cur&&cur.id===it.r.id)fixBtn(y)}}}
   function flush(){
     if(sending)return;var q=queue();syncBadge();if(!q.length)return;
     var it=q[0],p=it.h||payloadOf(S,TODAY,it.r,it.w),body={action:"osouji_photo",device:DEV};
     for(var k in p)body[k]=p[k];
+    if(WHO){body.chatId=WHO.u;body.k=WHO.k}
     sending=true;
     fetch(OPS_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(body)})
       .then(function(r){return r.json()})
@@ -475,7 +508,7 @@ html[lang="km"] .slot .cap small,html[lang="km"] .fixrow small{font-family:var(-
   $("lg-km").onclick=function(){setLang("km")};$("lg-ja").onclick=function(){setLang("ja")};
   // 夜をまたいで開きっぱなしのとき、もどってきたら今日の画面に直す
   document.addEventListener("visibilitychange",function(){if(!document.hidden&&dkey(new Date())!==TODAY&&!cur)location.reload();else if(!document.hidden)flush()});
-  applyLang();render();flush();
+  applyLang();render();nowMark();flush();
 })();
 </script>
 
