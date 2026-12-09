@@ -201,6 +201,7 @@ main.flow{padding-bottom:calc(120px + env(safe-area-inset-bottom,0px))}
   // 終わった所＝この端末で送るところまで済んだ所＋受け口の記録（ほかの人・ほかの端末の分）
   function isDone(no){var j=S.jobs[no];return !!(j&&j.doneAt)||!!(DUTY&&(DUTY.done||[]).indexOf(no)>=0)}
   function mineDone(){return mine().filter(isDone).length}
+  function cleanMine(){return mine().filter(function(no){return !isChk(place(no))})}   // 完了のまとめに数える場所（そうじだけ。金曜の確認は入れない）
   // FIELD の出退勤タブのカードが読む「今日の できた数」（自分の当番のうち）と、この端末で終わった場所
   function nowMark(){var m=mine();save("sm-clean-now",{d:TODAY,n:mineDone(),total:m.length,done:Object.keys(S.jobs).filter(function(n){return S.jobs[n].doneAt})})}
   function persist(){
@@ -411,7 +412,7 @@ main.flow{padding-bottom:calc(120px + env(safe-area-inset-bottom,0px))}
     var doneAt=Date.now(),kb=j.b,ka=j.a,it;
     j.sec=Math.round(cleanSec(j));j.nb=got(j.b,n);j.na=got(j.a,n);
     it={act:"osouji_done",id:"d"+p.no+doneAt,no:p.no,date:TODAY,room:p.no,label:p.name||"",t:doneAt,sec:j.sec,note:j.note,
-      before:kb.slice(0,n).filter(Boolean),after:ka.slice(0,n).filter(Boolean),total:isMine?m.length:0,done:isMine?mineDone()+(isDone(p.no)?0:1):0};
+      before:kb.slice(0,n).filter(Boolean),after:ka.slice(0,n).filter(Boolean),total:isMine&&!isChk(p)?cleanMine().length:0,done:isMine&&!isChk(p)?cleanMine().filter(isDone).length+(isDone(p.no)?0:1):0};
     // 写真は送る箱へ移す。先に今日の控えから外して場所を空け、箱に保存できなかった時は元に戻して確認画面のまま（写真をなくさない）
     j.b=[];j.a=[];save(K,S);
     Q.push(it);
