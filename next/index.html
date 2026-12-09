@@ -1,0 +1,463 @@
+<!doctype html>
+<html lang="km"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>おそうじ</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="おそうじ">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#f2f4f7">
+<link rel="apple-touch-icon" href="../icon-180.png">
+<link rel="icon" href="../icon-192.png">
+<link rel="manifest" href="../manifest.json">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Khmer:wght@500;700&display=swap">
+<style>
+/* ═══════════════════════════════════════════════════════════════
+   おそうじ（2026-12-09 作り直し）
+   位置づけ＝本番の車のビフォーアフターの「練習」。見た目と流れは現場アプリ FIELD の作業画面にそろえる
+   （段階の点・写真は1枚ずつ枠つき・何枚目か・撮り直し・サムネイル・作業時間・送る前の確認）。
+   色・部品の決まりは samurai-motors-app/field/index.html と同じ値。直す時は両方を見比べる
+   ═══════════════════════════════════════════════════════════════ */
+:root{--bg:#f2f4f7;--card:#fff;--band:#e6eaf0;--line:#cfd6df;--text:#141922;--sub:#4d5765;--faint:#98a2b3;
+  --gold:#8a6a1f;--gold-bg:#f6efdc;--blue:#1d4ed8;--blue-bg:#e8eefc;--green:#15803d;--green-bg:#e6f4ea;
+  --red:#b42318;--red-bg:#fbeae7;--amber:#8a5a00;--amber-bg:#fdf3df;--r:14px}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{font-family:'Noto Sans Khmer','Khmer OS','Khmer Sangam MN',system-ui,sans-serif;background:var(--bg);color:var(--text);font-size:17px;line-height:1.5;padding-top:env(safe-area-inset-top,0px)}
+html[lang="ja"] body{font-family:system-ui,'Hiragino Sans','Noto Sans JP',sans-serif;font-size:16px}
+button{font-family:inherit;font-size:inherit;color:inherit;border:none;background:none;cursor:pointer}
+button:disabled{cursor:default}
+textarea{font-family:inherit;font-size:17px;color:var(--text)}
+.num{font-family:system-ui,-apple-system,'Segoe UI',sans-serif;font-variant-numeric:tabular-nums}
+[hidden]{display:none !important}
+.head{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid var(--line);padding:8px 12px;display:flex;align-items:center;gap:10px;min-height:58px}
+.head .brand{font-family:system-ui,sans-serif;font-size:10px;letter-spacing:.18em;font-weight:700;color:var(--gold)}
+.head .ttl{font-size:17px;font-weight:700;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.head .sub{font-size:13px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.head .sp{flex:1;min-width:0}
+.langseg{display:inline-flex;border:1.5px solid var(--line);border-radius:999px;overflow:hidden;background:#fff;flex:none}
+.langseg button{padding:6px 9px;font-size:13px;font-weight:700;min-height:38px;white-space:nowrap;color:var(--sub)}
+.langseg button.on{background:var(--gold-bg);color:var(--gold)}
+.embed .langseg{display:none}
+.iconbtn{width:44px;height:44px;border-radius:12px;border:1.5px solid var(--line);display:grid;place-items:center;background:#fff;font-size:22px;flex:none}
+.stepdots{display:flex;gap:5px;flex:none}
+.stepdots i{width:10px;height:10px;border-radius:50%;background:#d3d9e2}
+.stepdots i.done{background:var(--green)} .stepdots i.now{background:var(--blue);transform:scale(1.25)}
+.pill{border:1.5px solid var(--amber);color:var(--amber);background:var(--amber-bg);border-radius:999px;padding:6px 12px;font-size:14px;font-weight:700;min-height:38px;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;flex:none}
+main{max-width:520px;width:100%;min-width:0;margin:0 auto;padding:12px 12px calc(24px + env(safe-area-inset-bottom,0px));display:grid;gap:12px;align-content:start}
+main.flow{padding-bottom:calc(120px + env(safe-area-inset-bottom,0px))}
+.card{background:var(--card);border:1px solid #dce2ea;border-radius:var(--r);overflow:hidden;box-shadow:0 1px 2px rgba(16,24,40,.05)}
+.band{background:#eef1f5;padding:10px 14px;font-size:15px;font-weight:700;display:flex;align-items:center;gap:8px}
+.band .r{margin-left:auto;font-weight:700;color:var(--sub);font-size:14px}
+.body{padding:14px;display:grid;gap:10px;grid-template-columns:minmax(0,1fr)}
+.note{font-size:14px;color:var(--sub);line-height:1.6}
+.sec{font-size:13px;font-weight:700;color:var(--sub);margin-top:4px}
+.strip{border-radius:12px;padding:12px 14px;font-size:15px;font-weight:700;display:flex;align-items:center;gap:10px}
+.strip .grow{flex:1;min-width:0}
+.strip button{flex:none;border-radius:10px;padding:8px 12px;font-weight:700;font-size:14px;background:#fff;border:1.5px solid currentColor}
+.strip.warn{background:var(--amber-bg);color:var(--amber)}
+.btn{width:100%;min-height:64px;border-radius:14px;padding:10px 16px;font-size:19px;font-weight:700;color:#fff;background:var(--blue);display:grid;place-items:center;line-height:1.25}
+.btn small{font-size:13px;font-weight:600;opacity:.92}
+.btn:active{filter:brightness(.93)}
+.btn.green{background:var(--green)} .btn.red{background:var(--red)}
+.btn.ghost{background:#fff;color:var(--text);border:2px solid #b9c3cf}
+.btn.sm{min-height:50px;font-size:16px;border-radius:12px}
+.btn:disabled{background:#eef1f5;color:#5d6878;border:2px dashed #aab4c2}
+.opt{border:2px solid var(--line);border-radius:14px;background:#fff;min-height:64px;padding:10px 12px;display:flex;align-items:center;gap:12px;text-align:left;width:100%;font-weight:700;font-size:17px;line-height:1.3}
+.opt .no{flex:none;min-width:44px;padding:0 6px;height:44px;border-radius:10px;background:var(--band);display:grid;place-items:center;font-size:15px;font-weight:700;font-family:system-ui,sans-serif}
+.opt .nm{flex:1;min-width:0}
+.opt small{display:block;font-size:13px;font-weight:500;color:var(--sub)}
+.opt .tick{margin-left:auto;font-size:18px;flex:none;white-space:nowrap}
+.opt.fin{border-color:var(--green);background:var(--green-bg);color:var(--green)}
+.opt.run{border-color:var(--amber);background:var(--amber-bg)}
+/* 写真（FIELD の .cam と同じ） */
+.cam{display:grid;gap:10px}
+.cam .frame{position:relative;aspect-ratio:4/3;border-radius:14px;overflow:hidden;background:#1a1f28;display:grid;place-items:center;color:#fff}
+.cam .frame .ph{font-size:64px;opacity:.9;line-height:1}
+.cam .frame img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.cam .frame .lbl{position:absolute;left:12px;bottom:10px;right:12px;color:#fff;font-weight:700;font-size:20px;text-shadow:0 1px 6px rgba(0,0,0,.6)}
+.cam .frame .cnt{position:absolute;right:12px;top:10px;background:rgba(0,0,0,.55);color:#fff;border-radius:999px;padding:3px 10px;font-weight:700;font-size:14px;font-family:system-ui,sans-serif}
+.cam .frame .req{position:absolute;left:12px;top:10px;border-radius:8px;padding:2px 8px;font-size:12px;font-weight:700;background:var(--red);color:#fff}
+.cam .shoot{min-height:72px;border-radius:14px;background:var(--blue);color:#fff;font-size:20px;font-weight:700;display:grid;place-items:center;width:100%}
+.thumbs{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}
+.thumbs button{flex:none;width:72px;height:56px;border-radius:10px;overflow:hidden;border:2px solid #b9c3cf;background:#f7f9fb;position:relative;display:grid;place-items:center;font-size:13px;color:var(--text);font-weight:700;line-height:1.2}
+.thumbs button img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.thumbs button.now{border-color:var(--blue);box-shadow:inset 0 0 0 2px var(--blue)} .thumbs button.has{border-color:var(--green)}
+.thumbs button .k{position:absolute;right:2px;bottom:1px;background:var(--green);color:#fff;border-radius:50%;width:16px;height:16px;font-size:10px;display:grid;place-items:center}
+.timer{text-align:center;padding:14px}
+.timer .v{font-size:50px;font-weight:700;color:var(--green);line-height:1.05}
+.timer .l{font-size:14px;color:var(--sub)}
+.pz-now{margin-top:6px;font-size:15px;font-weight:700;color:var(--amber);background:var(--amber-bg);border-radius:10px;padding:6px 10px}
+.done-screen{text-align:center;padding:26px 14px;display:grid;gap:10px;justify-items:center}
+.done-screen .ic{width:84px;height:84px;border-radius:50%;background:var(--green);color:#fff;font-size:46px;display:grid;place-items:center}
+.done-screen .h{font-size:22px;font-weight:700}
+.kv{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;font-size:15px;text-align:left;width:100%}
+.kv b{text-align:right}
+.chip{display:inline-flex;align-items:center;gap:4px;font-size:13px;font-weight:700;border-radius:999px;padding:3px 9px;background:var(--band);white-space:nowrap}
+.chip.ok{background:var(--green-bg);color:var(--green)} .chip.warn{background:var(--amber-bg);color:var(--amber)}
+/* 送る前の確認（FIELD の .tgp と同じ） */
+.tgp{background:#e7f3df;border-radius:12px;padding:10px;display:grid;gap:6px}
+.tgp .m{background:#fff;border-radius:10px;padding:8px 10px;font-size:14px;line-height:1.55;display:grid;gap:2px}
+.tgp .bot{color:#2a8bd1;font-weight:700;font-size:13px}
+.tgp .ph{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+.tgp .ph span{position:relative;aspect-ratio:1;border-radius:8px;overflow:hidden;background:#dfe6ee}
+.tgp .ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.tgp .ph i{position:absolute;left:3px;top:3px;font-style:normal;font-size:10px;font-weight:700;color:#fff;background:rgba(0,0,0,.6);border-radius:6px;padding:0 5px;font-family:system-ui,sans-serif}
+.word{width:100%;min-height:72px;border:2px solid var(--line);border-radius:12px;padding:10px 12px;background:#fff;resize:vertical}
+/* 気になる所 */
+.fixrow{display:flex;align-items:center;gap:10px;border:2px solid var(--line);border-radius:12px;padding:10px 12px;background:#fff;text-align:left;width:100%}
+.fixrow.on{border-color:var(--red);background:var(--red-bg)}
+.fixrow .ico{font-size:22px}
+.fixrow b{display:block;font-size:15px}.fixrow small{font-size:12px;color:var(--sub);font-weight:500}
+.fixbox{display:grid;grid-template-columns:104px 1fr;gap:10px;align-items:start}
+.fixbox .shot{aspect-ratio:3/4;border-radius:12px;border:2px dashed var(--line);background:#f7f9fb center/cover;display:grid;place-items:center;font-weight:700;font-size:12px;text-align:center;padding:6px;width:100%}
+.fixbox .shot.has{border:2px solid var(--text);color:transparent}
+.fixbox .fcol{display:flex;flex-direction:column;gap:8px;min-width:0}
+.fsend{background:var(--red);color:#fff;border-radius:12px;padding:11px;font-size:14px;font-weight:700}
+.fsend.sent{background:var(--band);color:var(--sub)}
+/* 1日の時刻チェック */
+.checks{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.chk{background:#fff;border:2px solid var(--line);border-radius:12px;padding:8px 2px 6px;text-align:center;min-width:0}
+.chk .ico{font-size:22px;line-height:1.1;display:block}
+.chk .lb{font-size:12px;font-weight:700;display:block;margin-top:2px;line-height:1.5}
+.chk .when{font-size:11px;color:var(--sub);display:block}
+.chk[aria-pressed="true"]{background:var(--green);border-color:var(--green);color:#fff}
+.chk[aria-pressed="true"] .when{color:inherit;opacity:.85}
+.chk.auto{cursor:default}
+.days{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;text-align:center}
+.days b{display:block;font-size:17px;font-family:system-ui,sans-serif}
+.days span{font-size:11px;color:var(--sub)}
+.days .today span{color:var(--gold);font-weight:700}
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:60;background:#fff;border-top:1px solid var(--line);box-shadow:0 -6px 18px rgba(20,25,34,.07);padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px))}
+.bar .in{max-width:520px;margin:0 auto;display:grid;gap:8px}
+.bar .prog{display:flex;align-items:center;gap:10px;font-size:13px;font-weight:700;color:var(--sub);font-family:system-ui,sans-serif}
+.bar .prog .b{flex:1;height:6px;border-radius:3px;background:#d9dfe7;overflow:hidden}
+.bar .prog .b i{display:block;height:100%;background:var(--green)}
+.toast{position:fixed;left:50%;bottom:calc(132px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--text);color:#fff;border-radius:999px;padding:10px 18px;font-size:15px;font-weight:700;z-index:200;max-width:92%;width:max-content;text-align:center;line-height:1.4}
+.linkbtn{color:var(--sub);font-size:13px;text-decoration:underline;padding:6px;justify-self:start}
+</style>
+</head><body>
+<div id="osjRoot">
+<header class="head" id="head"></header>
+<main id="main"></main>
+<div class="bar" id="bar" hidden></div>
+</div>
+<input type="file" id="file" accept="image/*" capture="environment" hidden>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+(function(){
+  // 1日の時刻チェック（場所の一覧とは別の段に残す・2026-12-09）
+  var CHECKS=[
+    {k:"shutter",ico:"🏪",when:"7:05"},
+    {k:"clean",ico:"🧹",when:"7:15",auto:true},
+    {k:"meal",ico:"🍚",when:"8:15"},
+    {k:"open",ico:"🕘",when:"9:00"},
+    {k:"close",ico:"🔑",when:"18:00"},
+    {k:"wash",ico:"👕",when:"18:30"},
+    {k:"dinner",ico:"🍛",when:"19:00"},
+    {k:"study",ico:"📱",when:"20:00"},
+    {k:"sleep",ico:"🌙",when:"22:00"}];
+  // 画面の文言（ja＝日本語・km＝クメール語。クメール語は Panha の校閲を通した文だけ。校閲していない文は km に入れない＝その行は出さない）
+  var T=/*I18N*/{"ja":{"title":"朝のおそうじ","msg_all":"ぜんぶ できた！ +50","msg_start":"5階から はじめよう","msg_left":"あと {n} か所","demo_tag":"見本","lb_shutter":"シャッター","lb_clean":"そうじ","lb_meal":"朝ごはん","lb_open":"オープン","lb_close":"しめ","lb_wash":"せんたく","lb_dinner":"夜ごはん","lb_study":"べんきょう","lb_sleep":"ねる","until":"{t} まで","t_start":"はじめた","t_end":"おわった","t_dur":"かかった","min":"分","cleaning":"そうじ中","bld_title":"5階 → 1階 へ はく","s_todo":"まだ","s_half":"前だけ","s_done":"できた","floor":"{f}階","note_how":"「そうじ」を おして スタート → そうじ → 部屋を おして 後をとる（前の写真は なくてもOK）。部屋の名前（1-A など）は仮です。","week_title":"7日のきろく","week_from":"きろくは今日から","week_demo":"前の日は見本の数字","week_note":"棒＝できた所の数。下の数字＝はじめた時刻・かかった分。","today":"今日","demo_on":"見本を入れて見る","demo_off":"見本を消す","reset":"今日をやり直す","confirm":"今日の写真とチェックを消します。","yes":"消す","no":"やめる","about":"これは試作です。写真はこのスマホの中だけに残り、どこにも送られません。今日の分だけを残し、日がかわると写真は消えます（数のきろくだけ残ります）。","room_title":"{f}階の部屋","room_sub":"名前は仮","close":"とじる","step1":"前の写真は なくてもOK","step2":"① そうじ","step3":"② 後をとる","redo":"とり直す","fix_title":"気になる所がある","fix_sub":"こわれている・よごれが取れない など。写真とコメントを会社のグループに送れます","done10":"できた！ +10","shot_lock":"先に 前をとる","shot_b":"前をとる（なくてもOK）","shot_a":"そうじの 後をとる","toast_done":"{id} できた！","toast_save":"このスマホに保存できませんでした。画面をとじると消えます","toast_photo":"写真を読めませんでした。もう一度とってください","toast_reset":"今日の分を消しました","wd":"日,月,火,水,木,金,土","aria_checks":"今日のチェック","msg_press":"「そうじ」を おして スタート","clean_start":"おして スタート","toast_start":"そうじ スタート！","out":"外","veranda":"ベランダ","veranda_sub":"外のそうじ","lap":"（{n}分）","fix_shot":"気になる所をとる","fix_note":"何が気になるか 書く（書かなくてもOK）","fix_send":"会社のグループに送る","fix_sent":"送りました","fix_need":"先に 写真をとってください","duty_mine":"今日のあなたの当番","duty_rest":"今日はお休み","duty_none":"今日の当番はありません","duty_by":"{d} までに","load_ng":"当番の表を読めませんでした。電波のある所でもう一度開いてください","retry":"もう一度読む","loading":"読み込み中…","kind_daily":"毎日","kind_rot":"順番","kind_pre":"来る前","all_places":"ぜんぶの場所","todo":"やること","ph_before":"そうじの前の写真","ph_after":"そうじの後の写真","shot_n":"写真 {n}","start_clean":"そうじを始める","clean_time":"そうじの時間","clean_done_btn":"そうじ おわり","preview_title":"この形で届きます","preview_note":"お客さんの車の時も、同じ形で前と後の写真がお客さんに届きます。毎朝のそうじは、その練習です","word_ph":"ひとこと（書かなくてもOK）","tg_done":"✅ そうじ完了","done_title":"できました","next_place":"次の場所へ","back_list":"一覧にもどる","times_title":"1日の時刻チェック","need_before":"先に 前の写真をとってください","saved_later":"スマホに保存しました。電波がもどると自動で送ります","sent":"送信済み","btn_next":"次へ","lbl_required":"必須","lbl_photos":"写真","pause_btn":"いったん中断","pause_btn_s":"時間を止めます","resume_btn":"作業を再開","paused_now":"中断中（時間は止まっています）","confirm_leave":"作業を中断しますか？（記録は端末に残ります）","about2":"写真は、1か所おわって「送る」を押した時に、会社の Telegram グループへ届きます。"},"km":{"title":"ការសម្អាតពេលព្រឹក","msg_all":"រួចរាល់ទាំងអស់! +50","msg_start":"យើងចាប់ផ្ដើមពីជាន់ទី5!","msg_left":"នៅសល់ {n} កន្លែង","demo_tag":"គំរូ","lb_shutter":"បើកទ្វារដែក","lb_clean":"សម្អាត","lb_meal":"បាយព្រឹក","lb_open":"បើកហាង","lb_close":"បិទហាង","lb_wash":"បោកខោអាវ","lb_dinner":"បាយល្ងាច","lb_study":"រៀនជប៉ុន","lb_sleep":"ចូលគេង","until":"ត្រឹមម៉ោង {t}","t_start":"ចាប់ផ្ដើម","t_end":"បញ្ចប់","t_dur":"ចំណាយពេល","min":"នាទី","cleaning":"កំពុងសម្អាត","bld_title":"យើងបោសពីជាន់ទី5 ចុះដល់ជាន់ទី1","s_todo":"មិនទាន់ធ្វើ","s_half":"មានតែរូបមុន","s_done":"រួចរាល់","floor":"ជាន់ទី{f}","note_how":"ចុច «សម្អាត» ដើម្បីចាប់ផ្ដើម → សម្អាត → ចុចលើបន្ទប់ រួចថតក្រោយសម្អាត (រូបមុន មិនថតក៏បាន)។ ឈ្មោះបន្ទប់ (ដូចជា 1-A) ជាឈ្មោះបណ្ដោះអាសន្ន។","week_title":"កំណត់ត្រា 7 ថ្ងៃ","week_from":"កំណត់ត្រាចាប់ផ្ដើមពីថ្ងៃនេះ","week_demo":"លេខនៃថ្ងៃមុនៗគឺជាលេខគំរូ","week_note":"របារ = ចំនួនកន្លែងដែលសម្អាតរួច។ លេខខាងក្រោម = ម៉ោងចាប់ផ្ដើម និងចំនួននាទីដែលចំណាយ។","today":"ថ្ងៃនេះ","demo_on":"មើលគំរូ","demo_off":"លុបគំរូ","reset":"ចាប់ផ្ដើមថ្ងៃនេះឡើងវិញ","confirm":"រូបថត និងសញ្ញាធីកនៃថ្ងៃនេះ នឹងត្រូវលុប។","yes":"លុប","no":"មិនលុប","about":"នេះជាកម្មវិធីសាកល្បង។ រូបថតនៅតែក្នុងទូរស័ព្ទនេះប៉ុណ្ណោះ ហើយមិនផ្ញើទៅណាទេ។ កម្មវិធីរក្សាទុកតែរូបថតថ្ងៃនេះ ហើយពេលដល់ថ្ងៃថ្មី រូបថតនឹងត្រូវលុប (នៅសល់តែកំណត់ត្រាជាលេខ)។","room_title":"បន្ទប់ជាន់ទី{f}","room_sub":"ឈ្មោះបណ្ដោះអាសន្ន","close":"បិទ","step1":"រូបមុន មិនថតក៏បាន","step2":"① សម្អាត","step3":"② ថតក្រោយសម្អាត","redo":"ថតម្ដងទៀត","fix_title":"មានកន្លែងមានបញ្ហា","fix_sub":"ខូច ឬប្រឡាក់ជូតមិនចេញ ជាដើម។ អាចផ្ញើរូបថត និងមតិយោបល់ទៅក្រុម Telegram របស់ក្រុមហ៊ុនបាន។","done10":"រួចរាល់! +10","shot_lock":"ថតមុនសម្អាតសិន","shot_b":"ថតរូបមុនពេលសម្អាត (មិនថតក៏បាន)","shot_a":"ថតរូបក្រោយពេលសម្អាត","toast_done":"{id} រួចរាល់!","toast_save":"រក្សាទុកក្នុងទូរស័ព្ទនេះមិនបានទេ។ បើបិទកម្មវិធីនេះ ទិន្នន័យនឹងបាត់។","toast_photo":"អានរូបថតមិនបានទេ។ សូមថតម្ដងទៀត។","toast_reset":"បានលុបទិន្នន័យថ្ងៃនេះហើយ","wd":"អាទិត្យ,ចន្ទ,អង្គារ,ពុធ,ព្រហស្បតិ៍,សុក្រ,សៅរ៍","aria_checks":"សញ្ញាធីកនៃថ្ងៃនេះ","msg_press":"ចុច «សម្អាត» ដើម្បីចាប់ផ្ដើម","clean_start":"ចុច ចាប់ផ្ដើម","toast_start":"ចាប់ផ្ដើមសម្អាតហើយ!","out":"ក្រៅ","veranda":"បាល់កុង","veranda_sub":"ការសម្អាតខាងក្រៅ","lap":" ({n} នាទី)","fix_shot":"ថតកន្លែងមានបញ្ហា","fix_note":"មានបញ្ហាអ្វី? សរសេរទីនេះ (មិនសរសេរក៏បាន)","fix_send":"ផ្ញើទៅក្រុម Telegram","fix_sent":"បានផ្ញើហើយ","fix_need":"សូមថតរូបសិន","duty_mine":"វេនសម្អាតរបស់អ្នកថ្ងៃនេះ","duty_rest":"ថ្ងៃនេះឈប់សម្រាក មិនមានការសម្អាតទេ","duty_none":"ថ្ងៃនេះអ្នកមិនមានវេនសម្អាតទេ","duty_by":"ត្រូវធ្វើឱ្យរួចត្រឹមថ្ងៃ {d}","load_ng":"ផ្ទុកតារាងវេនសម្អាតមិនបាន។ សូមបើកម្តងទៀត នៅកន្លែងមានអ៊ីនធឺណិត","retry":"ផ្ទុកឡើងវិញ","loading":"កំពុងផ្ទុក…","kind_daily":"រាល់ថ្ងៃ","kind_rot":"តាមវេន (មួយថ្ងៃមួយកន្លែង)","kind_pre":"មុនពេលជនជាតិជប៉ុនមកដល់","all_places":"កន្លែងទាំងអស់","todo":"អ្វីដែលត្រូវធ្វើ","ph_before":"រូបថតមុនពេលសម្អាត","ph_after":"រូបថតក្រោយពេលសម្អាត","shot_n":"រូបទី {n}","start_clean":"ចាប់ផ្ដើមសម្អាត","clean_time":"រយៈពេលសម្អាត","clean_done_btn":"សម្អាតរួចរាល់","preview_title":"សារនឹងទៅដល់ក្រុម Telegram ដូចនេះ","preview_note":"ពេលធ្វើការលើរថយន្តរបស់អតិថិជន រូបថតមុន និងក្រោយ នឹងទៅដល់ Telegram របស់អតិថិជន ក្នុងទម្រង់ដូចនេះដែរ។ ការសម្អាតរៀងរាល់ព្រឹក គឺជាការហាត់សម្រាប់ការងារនោះ។","word_ph":"សរសេរមួយឃ្លា (មិនសរសេរក៏បាន)","tg_done":"✅ សម្អាតរួចរាល់","done_title":"រួចរាល់","next_place":"ទៅកន្លែងបន្ទាប់","back_list":"ត្រឡប់ទៅបញ្ជី","times_title":"ការត្រួតពិនិត្យម៉ោងប្រចាំថ្ងៃ","need_before":"សូមថតរូបមុនពេលសម្អាតសិន","saved_later":"បានរក្សាទុកក្នុងទូរស័ព្ទ។ ពេលមានអ៊ីនធឺណិតវិញ នឹងផ្ញើដោយស្វ័យប្រវត្តិ","sent":"បានផ្ញើ","btn_next":"បន្ទាប់","lbl_required":"ត្រូវការ","lbl_photos":"រូបថត","pause_btn":"ផ្អាកមួយភ្លែត","pause_btn_s":"ឈប់រាប់រយៈពេលធ្វើការ","resume_btn":"បន្តការងារ","paused_now":"កំពុងផ្អាក (ឈប់រាប់រយៈពេលធ្វើការ)","confirm_leave":"ផ្អាកការងារឬទេ? (កំណត់ត្រានៅតែនៅក្នុងទូរស័ព្ទ)"}}/*END*/;
+  var $=function(id){return document.getElementById(id)};
+  function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+  // ことば：前に選んだもの → 無ければ端末が日本語なら日本語、ほかはクメール語
+  var KL="sm-clean-lang",LANG="km";
+  try{var lv=localStorage.getItem(KL);LANG=(lv==="ja"||lv==="km")?lv:(/^ja/i.test(navigator.language||"")?"ja":"km")}catch(e){LANG=/^ja/i.test(navigator.language||"")?"ja":"km"}
+  // FIELD（現場アプリ）の出退勤タブの中で開いたとき（?embed=1）：ことばは FIELD に合わせる・切り替えは出さない
+  //   本人は FIELD の専用リンク（端末に残っている sm_field_me）で確かめてもらう＝スマホごとの確認コードが要らない
+  var QS=new URLSearchParams(location.search),EMBED=QS.get("embed")==="1",WHO=null,GO=QS.get("go")||"";
+  if(EMBED){document.documentElement.className+=" embed";var ql=QS.get("lang");if(ql==="ja"||ql==="km")LANG=ql;
+    try{var fm=JSON.parse(localStorage.getItem("sm_field_me")||"null");if(fm&&fm.u&&fm.k)WHO={u:String(fm.u),k:String(fm.k)}}catch(e){}}
+  function has(k){return !!(T[LANG]&&T[LANG][k])}
+  function t(k,v){var s=(T[LANG]&&T[LANG][k])||(T.ja&&T.ja[k])||k;if(v)for(var x in v)s=s.split("{"+x+"}").join(v[x]);return s}
+  function pad(n){return (n<10?"0":"")+n}
+  function dkey(d){return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())}
+  function hm(ms){var d=new Date(ms);return d.getHours()+":"+pad(d.getMinutes())}
+  function hms(sec){sec=Math.max(0,Math.floor(sec));return [Math.floor(sec/3600),Math.floor(sec%3600/60),sec%60].map(pad).join(":")}
+  function md(s){var p=String(s||"").split("-");return p.length===3?(LANG==="ja"?(+p[1])+"/"+(+p[2]):(+p[2])+"/"+(+p[1])):""}
+  // 日付はプノンペンの時計で数える（FIELD と受け口と同じ。端末がほかの国の時刻でも、当番の表の日付とずれない）
+  function ppNow(){var d=new Date();return new Date(d.getTime()+(420+d.getTimezoneOffset())*60000)}
+  var now=ppNow(),TODAY=dkey(now),K="sm-clean2-"+TODAY,KH="sm-clean-hist",KQ="sm-clean-q",KD="sm-clean-dev",KDUTY="sm-clean-duty";
+  var mem={};
+  function load(k,def){try{var v=localStorage.getItem(k);return v?JSON.parse(v):def}catch(e){return mem[k]||def}}
+  function save(k,v){mem[k]=v;try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}
+  // 日がかわったら、前の日の分（写真つき）を消す。送る分は別の箱（Q）にあるので消えない。古い作りの控え（sm-clean-2…）も消す
+  try{for(var i=localStorage.length-1;i>=0;i--){var kk=localStorage.key(i);if(kk&&((kk.indexOf("sm-clean2-")===0&&kk!==K)||kk.indexOf("sm-clean-2")===0||kk==="sm-clean-hold"))localStorage.removeItem(kk)}}catch(e){}
+  var S=load(K,{jobs:{},checks:{}});if(!S.jobs)S.jobs={};if(!S.checks)S.checks={};
+  var H=load(KH,{});
+  var V={view:"home",no:"",fixOpen:false};   // 今の画面
+  var DUTY=null,DUTY_NG=false,timerId=null,slot=null;
+
+  // ── 当番の表（経費・勤務関連シート「おそうじ当番」→ 受け口 osouji_duty）。FIELD が先に読んだ控えがあればすぐ出す ──
+  var OPS_URL=(window.OSJ_OPS_URL)||"https://script.google.com/macros/s/AKfycbxHLCD6vhnNZhSywyWmpaUuwt1goC4n9pwLNNlVzo-3gp9eSwAIMU_EXWPVdbt9Vw/exec";
+  var DEV="";try{DEV=localStorage.getItem(KD)||""}catch(e){}
+  if(!/^[A-Za-z0-9_-]{16,64}$/.test(DEV)){var ab=new Uint8Array(18);window.crypto.getRandomValues(ab);DEV="";for(var di=0;di<ab.length;di++)DEV+=("0"+ab[di].toString(16)).slice(-2);try{localStorage.setItem(KD,DEV)}catch(e){}}
+  function post(body){
+    body.device=DEV;if(WHO){body.chatId=WHO.u;body.k=WHO.k}
+    return fetch(OPS_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(body)}).then(function(r){return r.json()})}
+  function useDuty(d){if(d&&d.date===TODAY&&Array.isArray(d.places)){DUTY=d;return true}return false}
+  useDuty(load(KDUTY,null));
+  function loadDuty(){
+    return post({action:"osouji_duty"}).then(function(j){
+      if(j&&j.ok&&Array.isArray(j.places)){save(KDUTY,j);if(useDuty(j)){DUTY_NG=false;goPending();if(V.view==="home")render()}}
+      else{if(j&&j.error==="DEVICE_PENDING"&&j.code)code=String(j.code).slice(0,6);if(!DUTY){DUTY_NG=true;if(V.view==="home")render()}}
+    }).catch(function(){if(!DUTY){DUTY_NG=true;if(V.view==="home")render()}})}
+  function place(no){var a=DUTY?DUTY.places:[];for(var i=0;i<a.length;i++)if(a[i].no===no)return a[i];return null}
+  function pname(p){return (LANG==="km"?p.nameKm:"")||p.name||p.no}
+  function ptodo(p){return (LANG==="km"?p.todoKm:"")||p.todo||""}
+  function mine(){return DUTY&&!DUTY.rest?(DUTY.mine||[]).filter(place):[]}
+  function preNos(){return DUTY&&DUTY.pre&&Array.isArray(DUTY.pre.nos)?DUTY.pre.nos.filter(function(n){return place(n)&&!isDone(n)}):[]}
+  // 終わった所＝この端末で送るところまで済んだ所＋受け口の記録（ほかの人・ほかの端末の分）
+  function isDone(no){var j=S.jobs[no];return !!(j&&j.doneAt)||!!(DUTY&&(DUTY.done||[]).indexOf(no)>=0)}
+  function mineDone(){return mine().filter(isDone).length}
+  // FIELD の出退勤タブのカードが読む「今日の できた数」（自分の当番のうち）と、この端末で終わった場所
+  function nowMark(){var m=mine();save("sm-clean-now",{d:TODAY,n:mineDone(),total:m.length,done:Object.keys(S.jobs).filter(function(n){return S.jobs[n].doneAt})})}
+  function persist(){
+    H[TODAY]={n:Object.keys(S.jobs).filter(function(n){return S.jobs[n].doneAt}).length};save(KH,H);
+    if(!save(K,S))toast(t("toast_save"));
+    nowMark()}
+  function toast(s){var el=$("toast");el.textContent=s;el.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(function(){el.hidden=true},2800)}
+
+  // ── 1か所ぶんの作業（前の写真 → そうじ → 後の写真 → 送る前の確認 → できました）──
+  function job(no){return S.jobs[no]||(S.jobs[no]={step:"before",b:[],a:[],idx:0})}
+  function shotsN(p){return Math.max(1,Math.min(4,p.shots||2))}
+  function got(arr,n){var c=0;for(var i=0;i<n;i++)if(arr[i])c++;return c}
+  function pauseSec(j){var s=(j.pauses||[]).reduce(function(a,p){return a+Math.max(0,p.to-p.from)},0);return (s+(j.paused?Math.max(0,Date.now()-j.paused):0))/1000}
+  function cleanSec(j){if(!j.startAt)return 0;return Math.max(0,((j.endAt||Date.now())-j.startAt)/1000-pauseSec(j))}
+  function openJob(no){
+    var p=place(no);if(!p){V.view="home";render();return}
+    var j=job(no);
+    if(j.doneAt&&j.step!=="done")j.step="done";
+    V.view="job";V.no=no;V.fixOpen=!!j.fix;save(K,S);render();window.scrollTo(0,0)}
+  function goStep(s){var j=job(V.no);j.step=s;j.idx=0;persist();render();window.scrollTo(0,0)}
+  function nextDuty(){var a=mine().concat(preNos());for(var i=0;i<a.length;i++)if(!isDone(a[i]))return a[i];return ""}
+  var pendingGo=GO;
+  function goPending(){if(pendingGo&&DUTY&&place(pendingGo)){var g=pendingGo;pendingGo="";openJob(g)}}
+  // FIELD の当番カードから「この場所」を押した時に呼ばれる（同じ置き場の iframe）
+  window.osjGo=function(no){
+    // 開きっぱなしで日がかわっていたら、今日の画面に読み直してからその場所を開く（昨日の日付で送らない）
+    if(dkey(ppNow())!==TODAY){var u=new URL(location.href);u.searchParams.set("go",no||"");location.replace(u.toString());return}
+    if(no){pendingGo=no;if(DUTY&&place(no))goPending();else{V.view="home";render()}}else{V.view="home";render()}};
+
+  function headHtml(){
+    if(V.view==="job"){
+      var p=place(V.no),j=job(V.no),order=["before","work","after","confirm"],i=order.indexOf(j.step);
+      return '<button type="button" class="iconbtn" id="hBack">‹</button><div class="sp"><div class="ttl">'+esc(p.no)+'</div><div class="sub">'+esc(pname(p))+'</div></div>'+syncPill()+
+        '<div class="stepdots">'+order.map(function(o,k){return '<i class="'+(k<i||j.step==="done"?"done":k===i?"now":"")+'"></i>'}).join("")+"</div>"}
+    var wd=t("wd").split(",")[now.getDay()];
+    return '<div class="sp"><div class="brand">SAMURAI MOTORS</div><div class="ttl">🧹 '+esc(t("title"))+'</div><div class="sub">'+
+      (LANG==="ja"?(now.getMonth()+1)+"月"+now.getDate()+"日（"+wd+"）":now.getDate()+"/"+(now.getMonth()+1)+" ("+wd+")")+"</div></div>"+syncPill()+
+      '<div class="langseg"><button type="button" data-lang="km" class="'+(LANG==="km"?"on":"")+'">ខ្មែរ</button><button type="button" data-lang="ja" class="'+(LANG==="ja"?"on":"")+'">日本語</button></div>'}
+
+  function rowHtml(no){
+    var p=place(no),j=S.jobs[no],fin=isDone(no),run=!fin&&j&&(j.startAt||got(j.b,4));
+    return '<button type="button" class="opt'+(fin?" fin":run?" run":"")+'" data-go="'+esc(no)+'"><span class="no">'+esc(p.no)+'</span><span class="nm">'+esc(pname(p))+
+      (ptodo(p)?"<small>"+esc(ptodo(p))+"</small>":"")+'</span><span class="tick">'+(fin?"✓"+(j&&j.doneAt?' <span class="num">'+hm(j.doneAt)+"</span>":""):run?"▶":"›")+"</span></button>"}
+
+  function homeHtml(){
+    var h="";
+    if(code)h+='<div class="strip warn"><div class="grow">⏳ <span class="num">'+esc(code)+"</span></div></div>";
+    if(!DUTY){
+      return h+'<div class="card"><div class="body"><div class="note">'+(DUTY_NG?"📵 "+esc(t("load_ng")):"⏳ "+esc(t("loading")))+"</div>"+
+        (DUTY_NG?'<button type="button" class="btn sm ghost" id="retry">↻ '+esc(t("retry"))+"</button>":"")+"</div></div>"+timesHtml()}
+    if(DUTY.rest){
+      h+='<div class="card"><div class="band">🧹 '+esc(t("title"))+'</div><div class="body"><div class="note" style="font-size:17px;font-weight:700;color:var(--text)">😌 '+esc(t("duty_rest"))+"</div></div></div>";
+      return h+timesHtml()}
+    var m=mine(),pre=preNos();
+    h+='<div class="card"><div class="band">👉 '+esc(t(m.length?"duty_mine":"duty_none"))+(m.length?'<span class="r num">'+mineDone()+"/"+m.length+"</span>":"")+'</div>'+
+      (m.length||pre.length?'<div class="body">'+m.map(rowHtml).join("")+
+        (pre.length?'<div class="sec" style="color:var(--amber)">📅 '+esc(t("duty_by",{d:md(DUTY.pre.by)}))+"</div>"+pre.map(rowHtml).join(""):"")+"</div>":"")+"</div>";
+    // 当番以外の場所も、今までどおり一覧から選べる
+    var kinds=[["daily","kind_daily"],["rot","kind_rot"],["pre","kind_pre"]],body="";
+    kinds.forEach(function(kd){
+      var list=DUTY.places.filter(function(p){return p.kind===kd[0]});if(!list.length)return;
+      body+='<div class="sec">'+esc(t(kd[1]))+"</div>"+list.map(function(p){return rowHtml(p.no)}).join("")});
+    h+='<div class="card"><div class="band">📋 '+esc(t("all_places"))+'</div><div class="body">'+body+"</div></div>";
+    return h+timesHtml()+weekHtml()+(has("about2")?'<div class="note">'+esc(t("about2"))+"</div>":"")}
+
+  function timesHtml(){
+    var m=mine(),all=m.length>0&&mineDone()>=m.length;
+    return '<div class="card"><div class="band">🕘 '+esc(t("times_title"))+'</div><div class="body"><div class="checks" aria-label="'+esc(t("aria_checks"))+'">'+CHECKS.map(function(x){
+      var on=x.auto?all:!!S.checks[x.k];
+      return '<button type="button" class="chk'+(x.auto?" auto":"")+'" aria-pressed="'+(on?"true":"false")+'"'+(x.auto?' tabindex="-1"':' data-chk="'+x.k+'"')+'><span class="ico">'+(on?"✔":x.ico)+'</span><span class="lb">'+esc(t("lb_"+x.k))+'</span><span class="when">'+
+        (x.auto?(m.length?mineDone()+"/"+m.length:"–"):(on?hm(S.checks[x.k]):esc(t("until",{t:x.when}))))+"</span></button>"}).join("")+"</div></div></div>"}
+
+  function weekHtml(){
+    var cells="";
+    for(var i=6;i>=0;i--){var dt=new Date(now.getFullYear(),now.getMonth(),now.getDate()-i),h=H[dkey(dt)];
+      cells+='<div class="'+(i===0?"today":"")+'"><b>'+(h&&typeof h.n==="number"?h.n:"–")+"</b><span>"+(i===0?esc(t("today")):(LANG==="ja"?(dt.getMonth()+1)+"/"+dt.getDate():dt.getDate()+"/"+(dt.getMonth()+1)))+"</span></div>"}
+    return '<div class="card"><div class="band">📅 '+esc(t("week_title"))+'</div><div class="body"><div class="days">'+cells+"</div></div></div>"}
+
+  function camHtml(p,j,ph){
+    var n=shotsN(p),arr=ph==="before"?j.b:j.a,idx=Math.min(j.idx||0,n-1),img=arr[idx];
+    return '<div class="card"><div class="band">📷 '+esc(t(ph==="before"?"ph_before":"ph_after"))+'<span class="r num">'+got(arr,n)+"/"+n+'</span></div><div class="body cam">'+
+      '<div class="frame">'+(img?'<img src="'+img+'" alt="">':'<span class="ph">'+(ph==="before"?"🧹":"✨")+"</span>")+'<span class="req">'+esc(t("lbl_required"))+'</span><span class="cnt">'+(idx+1)+"/"+n+'</span><span class="lbl">'+esc(p.no)+" · "+esc(t("shot_n",{n:idx+1}))+"</span></div>"+
+      (img?'<button type="button" class="btn sm ghost" id="shoot">↺ '+esc(t("redo"))+"</button>":'<button type="button" class="shoot" id="shoot">📷 '+esc(t(ph==="before"?"ph_before":"ph_after"))+"</button>")+
+      '<div class="thumbs">'+Array.apply(null,Array(n)).map(function(_,i){var q=arr[i];return '<button type="button" data-shot="'+i+'" class="'+(i===idx?"now":"")+(q?" has":"")+'">'+(q?'<img src="'+q+'" alt="">':esc(t("shot_n",{n:i+1})))+(q?'<span class="k">✓</span>':"")+"</button>"}).join("")+"</div></div></div>"}
+
+  function fixHtml(j){
+    var sent=!!(j.fq&&j.fs===1);
+    return '<button type="button" class="fixrow'+(V.fixOpen?" on":"")+'" id="fix"><span class="ico">🔧</span><span><b>'+esc(t("fix_title"))+"</b><small>"+esc(t("fix_sub"))+"</small></span></button>"+
+      (V.fixOpen?'<div class="fixbox"><div><button type="button" class="shot'+(j.f?" has":"")+'" id="shot-f"'+(j.f?' style="background-image:url('+j.f+')"':"")+">"+(j.f?"":"📷<br>"+esc(t("fix_shot")))+"</button>"+
+        (j.f?'<button type="button" class="linkbtn" id="redo-f">'+esc(t("redo"))+"</button>":"")+'</div><div class="fcol"><textarea class="word" id="fix-note" maxlength="500" rows="3" placeholder="'+esc(t("fix_note"))+'">'+esc(j.fn||"")+
+        '</textarea><button type="button" class="fsend'+(sent?" sent":"")+'" id="fix-send">'+(sent?"✔ "+esc(t("fix_sent")):esc(t("fix_send")))+"</button></div></div>":"")}
+
+  function jobHtml(){
+    var p=place(V.no),j=job(V.no),n=shotsN(p),h="";
+    if(j.step==="before"){
+      if(j.rej)h+='<div class="strip warn"><div class="grow">⚠️ <span class="num">'+esc(j.rej)+"</span></div></div>";
+      if(ptodo(p))h+='<div class="card"><div class="band">📝 '+esc(t("todo"))+'</div><div class="body"><div style="font-weight:700">'+esc(ptodo(p))+"</div></div></div>";
+      h+=camHtml(p,j,"before")}
+    else if(j.step==="work"){
+      var pz=!!j.paused;
+      h+='<div class="card"><div class="timer"><div class="l">⏱ '+esc(t("clean_time"))+'</div><div class="v num" id="tv"'+(pz?' style="color:var(--amber)"':"")+">"+hms(cleanSec(j))+"</div>"+
+        (pz?'<div class="pz-now">⏸ '+esc(t("paused_now"))+"</div>":"")+'</div><div class="body" style="padding-top:0">'+
+        (pz?'<button type="button" class="btn green" id="resume">▶ '+esc(t("resume_btn"))+"</button>":'<button type="button" class="btn sm ghost" id="pause">⏸ '+esc(t("pause_btn"))+"<small>"+esc(t("pause_btn_s"))+"</small></button>")+"</div></div>";
+      if(ptodo(p))h+='<div class="card"><div class="band">📝 '+esc(t("todo"))+'</div><div class="body"><div style="font-weight:700;font-size:19px">'+esc(ptodo(p))+"</div></div></div>";
+      h+=fixHtml(j)}
+    else if(j.step==="after"){
+      h+='<div class="card"><div class="timer"><div class="l">⏱ '+esc(t("clean_time"))+'</div><div class="v num" style="color:var(--text)">'+hms(cleanSec(j))+"</div></div></div>"+camHtml(p,j,"after")+fixHtml(j)}
+    else if(j.step==="confirm"){
+      var pics=function(arr,tag){return arr.slice(0,n).filter(Boolean).map(function(u){return '<span><img src="'+u+'" alt=""><i>'+tag+"</i></span>"}).join("")};
+      h+='<div class="card"><div class="band">👀 '+esc(t("preview_title"))+'</div><div class="body"><div class="tgp"><div class="m"><span class="bot">SAMURAI MOTORS</span>'+
+        "<span>"+esc(t("tg_done"))+"</span><span>📍 "+esc(p.no)+(pname(p)!==p.no?" · "+esc(pname(p)):"")+"</span><span>⏱ "+esc(t("clean_time"))+' <b class="num">'+Math.max(1,Math.round(cleanSec(j)/60))+"</b> "+esc(t("min"))+"</span>"+
+        '<span id="pvNote">'+(j.note?"💬 "+esc(j.note):"")+'</span><div class="ph">'+pics(j.b,"BEFORE")+pics(j.a,"AFTER")+"</div></div></div>"+
+        '<textarea class="word" id="word" maxlength="300" rows="2" placeholder="'+esc(t("word_ph"))+'">'+esc(j.note||"")+"</textarea>"+
+        '<div class="note">💡 '+esc(t("preview_note"))+"</div></div></div>"}
+    else{
+      var q=inQueue(V.no);
+      h+='<div class="card"><div class="done-screen"><div class="ic">✓</div><div class="h">'+esc(t("done_title"))+'</div><div class="kv"><span>'+esc(t("clean_time"))+'</span><b class="num">'+Math.max(1,Math.round((j.sec||0)/60))+" "+esc(t("min"))+
+        "</b><span>"+esc(t("lbl_photos"))+'</span><b class="num">'+(j.nb||0)+" → "+(j.na||0)+"</b></div>"+
+        '<div class="chip '+(q?"warn":"ok")+'">'+(q?"📥 "+esc(t("saved_later")):"✅ "+esc(t("sent")))+"</div></div></div>"}
+    return h}
+
+  function barHtml(){
+    var p=place(V.no),j=job(V.no),n=shotsN(p),g,prog=function(c){return '<div class="prog"><span>📷</span><span class="b"><i style="width:'+Math.round(c/n*100)+'%"></i></span><span class="num">'+c+"/"+n+"</span></div>"};
+    if(j.step==="before"){g=got(j.b,n);return prog(g)+'<button type="button" class="btn green" id="next"'+(g>=n?"":" disabled")+">▶ "+esc(t("start_clean"))+"</button>"}
+    if(j.step==="work")return '<button type="button" class="btn red" id="next">■ '+esc(t("clean_done_btn"))+"</button>";
+    if(j.step==="after"){g=got(j.a,n);return prog(g)+'<button type="button" class="btn" id="next"'+(g>=n?"":" disabled")+">"+esc(t("btn_next"))+" ›</button>"}
+    if(j.step==="confirm")return '<button type="button" class="btn green" id="next">📨 '+esc(t("fix_send"))+"</button>";
+    var nx=nextDuty();
+    return nx?'<button type="button" class="btn" id="next">'+esc(t("next_place"))+" › <small>"+esc(nx)+"</small></button>":'<button type="button" class="btn" id="next">‹ '+esc(t("back_list"))+"</button>"}
+
+  function render(){
+    if(timerId){clearInterval(timerId);timerId=null}
+    document.documentElement.lang=LANG;
+    if(V.view==="job"&&!place(V.no))V.view="home";
+    $("head").innerHTML=headHtml();
+    var inJob=V.view==="job";
+    $("main").className=inJob?"flow":"";
+    $("main").innerHTML=inJob?jobHtml():homeHtml();
+    $("bar").hidden=!inJob;
+    if(inJob){$("bar").innerHTML='<div class="in">'+barHtml()+"</div>";bindJob()}else bindHome();
+    Array.prototype.forEach.call(document.querySelectorAll("[data-lang]"),function(b){b.onclick=function(){LANG=b.getAttribute("data-lang");try{localStorage.setItem(KL,LANG)}catch(e){}render()}})}
+
+  function bindHome(){
+    Array.prototype.forEach.call(document.querySelectorAll("[data-go]"),function(b){b.onclick=function(){openJob(b.getAttribute("data-go"))}});
+    Array.prototype.forEach.call(document.querySelectorAll("[data-chk]"),function(b){b.onclick=function(){var k=b.getAttribute("data-chk");S.checks[k]=S.checks[k]?0:Date.now();persist();render()}});
+    var r=$("retry");if(r)r.onclick=function(){DUTY_NG=false;render();loadDuty()}}
+
+  function pick(w){slot=w;var f=$("file");f.value="";f.click()}
+  function bindJob(){
+    if(timerId){clearInterval(timerId);timerId=null}
+    var p=place(V.no),j=job(V.no),n=shotsN(p);
+    $("hBack").onclick=function(){
+      if(j.step==="work"&&!window.confirm(t("confirm_leave")))return;
+      V.view="home";render();window.scrollTo(0,0)};
+    var sh=$("shoot");if(sh)sh.onclick=function(){pick(j.step==="before"?"b":"a")};
+    Array.prototype.forEach.call(document.querySelectorAll("[data-shot]"),function(b){b.onclick=function(){j.idx=+b.getAttribute("data-shot");render()}});
+    var pz=$("pause");if(pz)pz.onclick=function(){j.paused=Date.now();persist();render()};
+    var rs=$("resume");if(rs)rs.onclick=function(){resume(j);persist();render()};
+    var w=$("word");if(w)w.oninput=function(){j.note=w.value.slice(0,300);save(K,S);$("pvNote").textContent=j.note?"💬 "+j.note:""};
+    var fx=$("fix");if(fx)fx.onclick=function(){V.fixOpen=!V.fixOpen;j.fix=V.fixOpen;save(K,S);render()};
+    var sf=$("shot-f");if(sf)sf.onclick=function(){if(!j.f)pick("f")};
+    var rf=$("redo-f");if(rf)rf.onclick=function(){pick("f")};
+    var fn=$("fix-note");if(fn)fn.oninput=function(){j.fn=fn.value.slice(0,500);j.fq=0;save(K,S)};
+    // 気になる所（写真＋コメント）：「送る」を押した時だけ会社のグループへ（今までどおり osouji_photo の w=f）
+    var fs=$("fix-send");if(fs)fs.onclick=function(){
+      if(j.fq&&j.fs!==2)return;if(!j.f){toast(t("fix_need"));return}
+      j.fn=($("fix-note").value||"").slice(0,500);j.ft=Date.now();j.fq=1;j.fs=0;
+      enqueue({act:"osouji_photo",id:"f"+V.no+j.ft,no:V.no,date:TODAY,room:V.no,w:"f",t:j.ft,total:0,done:0,lap:0,span:0,img:j.f,note:j.fn});
+      persist();render();flush()};
+    if(j.step==="work"){timerId=setInterval(function(){var tv=$("tv");if(tv&&!j.paused)tv.textContent=hms(cleanSec(j))},1000)}
+    $("next").onclick=function(){
+      if(j.step==="before"){if(got(j.b,n)<n){toast(t("need_before"));return}j.startAt=Date.now();goStep("work")}
+      else if(j.step==="work"){resume(j);j.endAt=Date.now();goStep("after")}
+      else if(j.step==="after")goStep("confirm");
+      else if(j.step==="confirm")sendDone(p,j,n);
+      else{var nx=nextDuty();if(nx)openJob(nx);else{V.view="home";render();window.scrollTo(0,0)}}}}
+  function resume(j){if(j.paused){(j.pauses||(j.pauses=[])).push({from:j.paused,to:Date.now()});j.paused=0}}
+
+  $("file").onchange=function(e){
+    var f=e.target.files&&e.target.files[0];if(!f||V.view!=="job")return;
+    var u=URL.createObjectURL(f),im=new Image();
+    im.onload=function(){
+      var m=640,sc=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement("canvas");
+      c.width=Math.round(im.width*sc);c.height=Math.round(im.height*sc);c.getContext("2d").drawImage(im,0,0,c.width,c.height);
+      URL.revokeObjectURL(u);put(slot,c.toDataURL("image/jpeg",.6))};
+    im.onerror=function(){URL.revokeObjectURL(u);toast(t("toast_photo"))};im.src=u};
+  function put(w,data){
+    var p=place(V.no),j=job(V.no),n=shotsN(p);
+    if(w==="f"){j.f=data;j.fq=0;j.fs=0;j.fix=true;V.fixOpen=true;persist();render();return}
+    var arr=w==="b"?j.b:j.a,idx=Math.min(j.idx||0,n-1),had=!!arr[idx];
+    arr[idx]=data;
+    // 撮ったらそのまま次の枠へ。撮り直しはその枠に残る（FIELD と同じ）
+    if(!had){var nx=-1;for(var i=0;i<n;i++){if(!arr[(idx+1+i)%n]){nx=(idx+1+i)%n;break}}if(nx>=0)j.idx=nx}
+    persist();render()}
+
+  // ── 送る（1か所ぶんを1通に）。送れない時は端末に残して後で送り直す ──
+  //   Q＝送る箱（端末に残る・日がかわっても2日前までの分は送る）。受け取る側＝v7-operations の OsoujiDuty.gs / OsoujiRelay.gs
+  var Q=load(KQ,[]);if(!Array.isArray(Q))Q=[];
+  Q=Q.filter(function(it){return it&&it.date&&(new Date(TODAY+"T12:00:00").getTime()-new Date(it.date+"T12:00:00").getTime())/864e5<=2.5});
+  var sending=false,hold="",code="",fails={},rejErr="";
+  var gone={};
+  function mergeQ(){var st=load(KQ,[]),ids={};if(!Array.isArray(st))st=[];Q.forEach(function(x){ids[x.id]=1});st.forEach(function(x){if(x&&x.id&&!ids[x.id]&&!gone[x.id])Q.push(x)});return Q}
+  function saveQ(){if(!save(KQ,mergeQ()))toast(t("toast_save"))}
+  function enqueue(it){Q.push(it);saveQ()}
+  function inQueue(no){return Q.some(function(it){return it.act==="osouji_done"&&it.no===no&&it.date===TODAY})}
+  function syncPill(){return Q.length?'<span class="pill" id="sync">'+(hold==="DEVICE_PENDING"?"⏳ "+esc(code)+" · ":"📥 ")+'<span class="num">'+Q.length+"</span></span>":""}
+  function sendDone(p,j,n){
+    var m=mine(),isMine=m.indexOf(p.no)>=0;
+    j.note=(($("word")||{}).value||j.note||"").slice(0,300);
+    var doneAt=Date.now(),kb=j.b,ka=j.a,it;
+    j.sec=Math.round(cleanSec(j));j.nb=got(j.b,n);j.na=got(j.a,n);
+    it={act:"osouji_done",id:"d"+p.no+doneAt,no:p.no,date:TODAY,room:p.no,label:p.name||"",t:doneAt,sec:j.sec,note:j.note,
+      before:kb.slice(0,n).filter(Boolean),after:ka.slice(0,n).filter(Boolean),total:isMine?m.length:0,done:isMine?mineDone()+(isDone(p.no)?0:1):0};
+    // 写真は送る箱へ移す。先に今日の控えから外して場所を空け、箱に保存できなかった時は元に戻して確認画面のまま（写真をなくさない）
+    j.b=[];j.a=[];save(K,S);
+    Q.push(it);
+    if(!save(KQ,mergeQ())){Q.pop();j.b=kb;j.a=ka;save(K,S);toast(t("toast_save"));return}
+    j.doneAt=doneAt;j.step="done";j.rej="";
+    persist();render();window.scrollTo(0,0);flush()}
+  function finish(it,v){
+    var i=Q.indexOf(it);if(i>=0)Q.splice(i,1);gone[it.id]=1;saveQ();
+    if(it.act==="osouji_done"&&v===2&&it.date===TODAY){var jr=S.jobs[it.no];if(jr&&jr.doneAt===it.t){S.jobs[it.no]={step:"before",b:[],a:[],idx:0,rej:rejErr};persist();render();return}}
+    if(it.act==="osouji_photo"&&it.date===TODAY){var j=S.jobs[it.no];if(j&&j.ft===it.t){j.fs=v;save(K,S)}}
+    if(V.view==="job"&&(job(V.no).step==="done"||it.act==="osouji_photo"))render();else $("head").innerHTML=headHtml(),bindHead()}
+  function bindHead(){var b=$("hBack");if(b&&V.view==="job")bindJob();Array.prototype.forEach.call(document.querySelectorAll("[data-lang]"),function(x){x.onclick=function(){LANG=x.getAttribute("data-lang");try{localStorage.setItem(KL,LANG)}catch(e){}render()}})}
+  function flush(){
+    if(sending||!Q.length)return;
+    // 古い順。何度もだめな1件で後ろを止めないよう、失敗の少ないものを先に
+    var it=Q.slice().sort(function(a,b){return ((fails[a.id]||0)-(fails[b.id]||0))||(a.t-b.t)})[0],body={action:it.act};
+    for(var k in it)if(k!=="act"&&k!=="id"&&k!=="no")body[k]=it[k];
+    sending=true;
+    post(body).then(function(j){sending=false;
+      var err=(j&&j.error)||"ERR";
+      if(j&&j.ok){hold="";finish(it,1);flush();return}
+      // 形がおかしい・1日の上限、と断られた分は送り直しても通らない → 送る箱から外して次へ
+      if(/^INVALID_|^RATE_LIMIT$/.test(err)){rejErr=err;finish(it,2);flush();return}
+      hold=err;if(j&&j.code)code=String(j.code).slice(0,6);
+      if(err!=="DEVICE_PENDING")fails[it.id]=(fails[it.id]||0)+1;
+      if(V.view==="home")render()})
+    .catch(function(){sending=false;hold="NET"})}
+  window.addEventListener("storage",function(e){if(e.key===KQ){mergeQ();flush()}else if(e.key===K&&V.view==="home"){S=load(K,S);if(!S.jobs)S.jobs={};if(!S.checks)S.checks={};render()}});
+  window.addEventListener("online",function(){flush();if(!DUTY)loadDuty()});
+  setInterval(function(){if(!document.hidden)flush()},60000);
+  // 夜をまたいで開きっぱなしのとき、もどってきたら今日の画面に直す
+  document.addEventListener("visibilitychange",function(){if(document.hidden)return;if(dkey(ppNow())!==TODAY&&V.view!=="job")location.reload();else{flush();if(V.view==="home")loadDuty()}});
+  render();goPending();nowMark();flush();loadDuty();
+})();
+</script>
+</body></html>
