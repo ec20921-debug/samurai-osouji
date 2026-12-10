@@ -239,7 +239,7 @@ main.flow{padding-bottom:calc(120px + env(safe-area-inset-bottom,0px))}
   function useDuty(d){if(d&&d.date===TODAY&&Array.isArray(d.places)){DUTY=d;return true}return false}
   // 見本の当番：シート「おそうじ当番」と同じ場所の表（2026-12-10 の形）。?done=1,9 で終わった所、?mine=… で当番を変えられる
   function demoDuty(){
-    var R=[["1","5階 奥（1）","rot"],["2","5階 手前・道路側（2）","rot"],["4","4階 手前・道路側（4）リビングと庭","rot"],["6","3階 手前・道路側（6）リビング","rot"],
+    var R=[["1","5階 奥（1）","rot"],["2","5階 手前・道路側（2）","rot"],["4","4階 手前・道路側（4）お客様の寝室","rot"],["6","3階 手前・道路側（6）リビング","rot"],
       ["8","2階 手前・道路側（8）オフィス","rot"],["9","1階 奥（9）","daily"],["10","1階 手前・道路側（10）","daily"]];
     var places=R.map(function(r){var f=r[1].charAt(0);return {no:r[0],name:r[1],kind:r[2],todo:(r[2]==="daily"?"床と机を拭く":"週1回：掃く・拭く")+"・"+f+"階のトイレと水回りもきれいにする",nameKm:"",todoKm:"",shots:1}});
     places.push({no:"店の前",name:"店の前",kind:"daily",todo:"掃く・ごみを拾う",nameKm:"មុខហាង",todoKm:"បោស និងរើសសម្រាម",shots:1});
@@ -351,14 +351,15 @@ main.flow{padding-bottom:calc(120px + env(safe-area-inset-bottom,0px))}
     var j=S.jobs[no];if(isDone(no))return "ok";
     if(j&&(j.startAt||got(j.b||[],4)))return "run";
     if(mine().indexOf(no)>=0||preNos().indexOf(no)>=0)return "me";return "off"}
-  function cellHtml(no,cls,extra,mini){
+  function cellHtml(no,cls,extra,mini,sty){
+    var sa=sty?' style="'+sty+'"':"";
     var p=place(no);
-    if(!p)return /^(10|[1-9])$/.test(no)?'<div class="rm self '+cls+'"><span class="n">'+esc(no)+'</span><span class="s">🛏'+(has("self_room")?" "+esc(t("self_room")):"")+"</span></div>":'<div class="rm '+cls+'" style="visibility:hidden"></div>';
+    if(!p)return /^(10|[1-9])$/.test(no)?'<div class="rm self '+cls+'"'+sa+'><span class="n">'+esc(no)+'</span><span class="s">🛏'+(has("self_room")?" "+esc(t("self_room")):"")+"</span></div>":'<div class="rm '+cls+'" style="visibility:hidden;'+(sty||"")+'"></div>';
     var st=stOf(no),j=S.jobs[no],nx=!mini&&nextDuty()===no&&st!=="ok";
     var tag=st==="ok"?"✓":st==="run"?"▶":st==="me"?"👉":"";
     var sub=st==="ok"&&j&&j.doneAt?hm(j.doneAt):st==="me"?t("today"):(extra||"");
     var lab=no==="階段"?"🪜":no==="店の前"?"🏪":esc(no);
-    return '<'+(mini?'div':'button type="button" data-go="'+esc(no)+'"')+' class="rm '+cls+" "+st+(nx?" nx":"")+'" aria-label="'+esc(pname(p))+'">'+
+    return '<'+(mini?'div':'button type="button" data-go="'+esc(no)+'"')+' class="rm '+cls+" "+st+(nx?" nx":"")+'"'+sa+' aria-label="'+esc(pname(p))+'">'+
       (tag?'<span class="tag">'+tag+"</span>":"")+'<span class="n">'+lab+"</span>"+(no==="店の前"?'<span class="s">'+esc(pname(p))+"</span>":sub?'<span class="s">'+esc(sub)+"</span>":"")+"</"+(mini?"div":"button")+">"}
   function bldHtml(only){
     // only＝作業画面の小さい地図（その場所だけ赤、ほかは白）
@@ -369,8 +370,8 @@ main.flow{padding-bottom:calc(120px + env(safe-area-inset-bottom,0px))}
       for(var r=0;r<5;r++){
         var fl=5-r,odd=String(r*2+1),even=String(r*2+2),row=r+2;
         h+='<div class="fl" style="grid-row:'+row+'">'+fl+"F</div>";
-        h+=cellHtml(odd,'" style="grid-column:2;grid-row:'+row,has("side_back")?t("side_back"):"",mini);
-        h+=cellHtml(even,'" style="grid-column:4;grid-row:'+row,has("side_front")?t("side_front"):"",mini)}
+        h+=cellHtml(odd,"",has("side_back")?t("side_back"):"",mini,"grid-column:2;grid-row:"+row);
+        h+=cellHtml(even,"",has("side_front")?t("side_front"):"",mini,"grid-column:4;grid-row:"+row)}
       h+=cellHtml("階段","st","",mini)+cellHtml("店の前","fr","",mini)+'<div class="road" title="'+esc(t("road"))+'"></div>'
     }finally{if(saveDone)stOf=saveDone}
     return h+"</div>"}
