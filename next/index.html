@@ -239,7 +239,7 @@ main.flow{padding-bottom:calc(120px + env(safe-area-inset-bottom,0px))}
   function useDuty(d){if(d&&d.date===TODAY&&Array.isArray(d.places)){DUTY=d;return true}return false}
   // 見本の当番：シート「おそうじ当番」と同じ場所の表（2026-12-10 の形）。?done=1,9 で終わった所、?mine=… で当番を変えられる
   function demoDuty(){
-    var R=[["1","5階 奥（1）","rot"],["2","5階 手前・道路側（2）","rot"],["4","4階 手前・道路側（4）お客様の寝室","rot"],["6","3階 手前・道路側（6）リビング","rot"],
+    var R=[["1","5階 奥（1）","rot"],["2","5階 手前・道路側（2）","rot"],["3","4階 奥（3）空き部屋","rot"],["4","4階 手前・道路側（4）お客様の寝室","rot"],["6","3階 手前・道路側（6）リビング","rot"],
       ["8","2階 手前・道路側（8）オフィス","rot"],["9","1階 奥（9）","daily"],["10","1階 手前・道路側（10）","daily"]];
     var places=R.map(function(r){var f=r[1].charAt(0);return {no:r[0],name:r[1],kind:r[2],todo:(r[2]==="daily"?"床と机を拭く":"週1回：掃く・拭く")+"・"+f+"階のトイレと水回りもきれいにする",nameKm:"",todoKm:"",shots:1}});
     places.push({no:"店の前",name:"店の前",kind:"daily",todo:"掃く・ごみを拾う",nameKm:"មុខហាង",todoKm:"បោស និងរើសសម្រាម",shots:1});
